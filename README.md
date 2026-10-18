@@ -1,21 +1,43 @@
 # AI-Native UI Automation
 
-A UI automation framework that uses Playwright Test and `playwright-bdd`. It
-compiles Gherkin into Playwright tests. Two agent workflows are part of the
-framework:
+A Playwright BDD framework with two agent workflows. The **step implementor**
+writes missing steps from live browser evidence. The **test healer** repairs
+tests that passed before and now fail. Guardrails stop the agent from changing
+the Gherkin, editing generated tests, or guessing locators. In the evaluation,
+the agents passed 96% and 94% of the checks with the skills, and 58% and 64%
+without them.
 
-- The **step implementor** implements missing steps from live browser evidence.
-- The **test healer** repairs tests that passed before and now fail.
+![AI-Native UI Automation overview](docs/assets/overview.svg)
 
-The agent does not edit tests until they pass. The Gherkin is the business
+## What is inside
+
+| Part                                                                                         | Use it for                                          | Output                                                          |
+| -------------------------------------------------------------------------------------------- | --------------------------------------------------- | --------------------------------------------------------------- |
+| [`playwright-bdd-step-implementor`](.claude/skills/playwright-bdd-step-implementor/SKILL.md) | Missing steps, TODO steps, or a change to a step    | Step definitions and Page Object code, checked by a focused run |
+| [`playwright-bdd-test-healer`](.claude/skills/playwright-bdd-test-healer/SKILL.md)           | A test that passed before and now fails             | A Page Object repair, or a report of a spec or data error       |
+| [`requirement-context-retrieval`](.claude/skills/requirement-context-retrieval/SKILL.md)     | Business rules that a step needs                    | Cited rules from the Requirement Wiki                           |
+| Framework                                                                                    | Playwright Test, `playwright-bdd`, and six profiles | Playwright and Cucumber reports, and JSON for the QA Dashboard  |
+
+## Contents
+
+1. [Agent workflows and guardrails](#agent-workflows-and-guardrails)
+2. [Evaluation](#evaluation)
+3. [Quick start](#quick-start)
+4. [Commands](#commands)
+5. Framework guide: [project structure](#project-structure),
+   [Page Objects](#add-a-page-object), [profiles](#profiles),
+   [tags](#playwright-bdd-tags), [reports](#test-reports), and
+   [development rules](#development-rules)
+
+## Agent workflows and guardrails
+
+The agent does not edit a test until it passes. The Gherkin is the business
 specification, and the agent cannot change it. Generated tests are build
-output. Generation and architecture checks protect each test run.
-
-## Why the agents need guardrails
+output.
 
 Agents make predictable mistakes in UI automation. An agent can change the
 specification, edit generated files, guess a locator from a snapshot, or use a
-browser state that the test runner did not create. This framework makes each
+browser state that the test runner did not create. The framework makes each
 risk an explicit rule:
 
 - **Frozen specification:** The agent never changes the Gherkin to make a
@@ -27,9 +49,11 @@ risk an explicit rule:
   browser.
 - **Locator evidence:** Each new locator comes from Playwright tool output. The
   agent does not build a locator from the text of an accessibility snapshot.
-- **Honest stops:** When the agent proves that required content is not on the
-  page, it reports a scenario or data problem. It does not make a false green
-  result.
+- **No false green results:** When the agent proves that required content is
+  not on the page, it reports a scenario or data problem. It does not make the
+  test pass in a false way.
+
+Each agent run follows these steps:
 
 ```mermaid
 flowchart LR
@@ -42,27 +66,34 @@ flowchart LR
   G --> H[Report and human review]
 ```
 
-## Two agent workflows
-
-| Workflow                                                                                     | Use it for                                                            | What keeps it under control                                                                                                                      |
-| -------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| [`playwright-bdd-step-implementor`](.claude/skills/playwright-bdd-step-implementor/SKILL.md) | Missing bindings, TODO steps, or a requested change to a passing step | TODO-block limits, runner-owned state, generation before each run, locator evidence, limited retries, and edits to source files only             |
-| [`playwright-bdd-test-healer`](.claude/skills/playwright-bdd-test-healer/SKILL.md)           | A scenario with all steps bound that passed before and now fails      | Failure triage, focused verification, Page Object repairs, no edits to generated files, no `fixme`, and a human decision for spec or data errors |
+The `requirement-context-retrieval` skill helps the step implementor. It
+searches the Requirement Wiki in
+[ai-native-test-design](https://github.com/DerrickDeng/ai-native-test-design).
+It checks the version of each cited Story or note before the agent uses a
+business rule. If the local OpenViking service is not running, the skill starts
+it. If the start fails, the skill searches the committed Markdown.
 
 The skills in this repository are the same skills that the local demos use.
 This repository has no Gemini mirror and no Gemini evaluation, so we make no
 claim for Gemini.
 
-The [`requirement-context-retrieval`](.claude/skills/requirement-context-retrieval/SKILL.md)
-skill helps the step implementor. It searches the requirement wiki in
-[ai-native-test-design](https://github.com/DerrickDeng/ai-native-test-design),
-and it checks the version of each cited story or note before the agent uses a
-business rule. If the local OpenViking service is not running, the skill starts
-it. If the start fails, the skill searches the committed Markdown.
+## Evaluation
 
-## Evidence
+On 2026-10-14, each task ran once with the skill and once without it, against
+the local QA Dashboard. Claude Sonnet 5.5 at `medium` effort ran the tasks.
+Claude Opus 5.5 graded them. The percentage is the share of checks that
+passed. The samples are small, so it is not a task success rate.
 
-These checks passed on 2026-10-14:
+| Skill                             | Without the skill | With the skill      | Sample  |
+| --------------------------------- | ----------------- | ------------------- | ------- |
+| `playwright-bdd-step-implementor` | 91 / 157 (58%)    | **150 / 157 (96%)** | 9 tasks |
+| `playwright-bdd-test-healer`      | 44 / 69 (64%)     | **65 / 69 (94%)**   | 4 tasks |
+
+The skill scores higher on every task. The
+[results](docs/evaluation/results.md) give each task, the limits, and how the
+skills changed after the first round.
+
+These deterministic checks also passed on 2026-10-14:
 
 | Check                                                                           | Result     | What it proves                                                 |
 | ------------------------------------------------------------------------------- | ---------- | -------------------------------------------------------------- |
@@ -71,23 +102,9 @@ These checks passed on 2026-10-14:
 | `node --test src/config/framework/__tests__/profile-tags/profile-tags.test.mjs` | 8/8 pass   | Profile tags select the correct profiles                       |
 | `npm run test:skills`                                                           | 42/42 pass | Hermetic fixture E2E, framework contracts, and skill contracts |
 
-The deterministic checks prove the workflow mechanics and the guardrails. They
-do not prove that every model behaves the same way on every live application.
-Do not read them as a claim of general self-healing or autonomous testing.
-
-The agent evaluations ran each task once with the skill and once without it,
-against the live QA Dashboard, on 2026-10-14 (Claude Sonnet 5.5 at `medium`
-effort as the executor, Claude Opus 5.5 as the grader):
-
-| Skill                             | Without the skill | With the skill | Sample  |
-| --------------------------------- | ----------------- | -------------- | ------- |
-| `playwright-bdd-step-implementor` | 91 / 157          | **150 / 157**  | 9 tasks |
-| `playwright-bdd-test-healer`      | 44 / 69           | **65 / 69**    | 4 tasks |
-
-The skill scores higher on every task. The samples are small, so read the
-numbers as passed checks, not as success rates. The
-[results](docs/evaluation/results.md) give each task, the limits, and how the
-skills changed after the first round.
+These checks prove the workflow mechanics and the guardrails. They do not prove
+that every model behaves the same way on every live application. Do not read
+them as a claim of general self-healing or autonomous testing.
 
 - [Run the two local workflow demos](docs/demo/README.md). They need no company
   application, account, or network.

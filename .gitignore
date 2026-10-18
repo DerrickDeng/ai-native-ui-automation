@@ -19,6 +19,8 @@ pnpm-debug.log*
 !/docs/demo/README.md
 !/docs/evaluation/
 !/docs/evaluation/methodology.md
+!/docs/assets/
+!/docs/assets/overview.svg
 
 # skill smoke suite: disposable run copies
 .claude/skills/playwright-bdd-step-implementor/smoke/.runs/
