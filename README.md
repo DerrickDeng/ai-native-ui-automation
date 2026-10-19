@@ -11,12 +11,12 @@ without them.
 
 ## What is inside
 
-| Part                                                                                         | Use it for                                          | Output                                                          |
-| -------------------------------------------------------------------------------------------- | --------------------------------------------------- | --------------------------------------------------------------- |
-| [`playwright-bdd-step-implementor`](.claude/skills/playwright-bdd-step-implementor/SKILL.md) | Missing steps, TODO steps, or a change to a step    | Step definitions and Page Object code, checked by a focused run |
-| [`playwright-bdd-test-healer`](.claude/skills/playwright-bdd-test-healer/SKILL.md)           | A test that passed before and now fails             | A Page Object repair, or a report of a spec or data error       |
-| [`requirement-context-retrieval`](.claude/skills/requirement-context-retrieval/SKILL.md)     | Business rules that a step needs                    | Cited rules from the Requirement Wiki                           |
-| Framework                                                                                    | Playwright Test, `playwright-bdd`, and six profiles | Playwright and Cucumber reports, and JSON for the QA Dashboard  |
+| Part                                                                                         | Use it for                                          | Output                                                                 |
+| -------------------------------------------------------------------------------------------- | --------------------------------------------------- | ---------------------------------------------------------------------- |
+| [`playwright-bdd-step-implementor`](.claude/skills/playwright-bdd-step-implementor/SKILL.md) | Missing steps, TODO steps, or a requested change    | Step definitions and Page Object code, checked by a focused run        |
+| [`playwright-bdd-test-healer`](.claude/skills/playwright-bdd-test-healer/SKILL.md)           | A test that passed before and now fails             | A repair to a Page Object or step, or a report of a spec or data error |
+| [`requirement-context-retrieval`](.claude/skills/requirement-context-retrieval/SKILL.md)     | Business rules that a step needs                    | Cited rules from the Requirement Wiki                                  |
+| Framework                                                                                    | Playwright Test, `playwright-bdd`, and six profiles | Playwright and Cucumber reports, and JSON for the QA Dashboard         |
 
 ## Contents
 
@@ -31,9 +31,8 @@ without them.
 
 ## Agent workflows and guardrails
 
-The agent does not edit a test until it passes. The Gherkin is the business
-specification, and the agent cannot change it. Generated tests are build
-output.
+The Gherkin is the business specification, and the agent cannot change it.
+Generated tests are build output, and the agent does not edit them.
 
 Agents make predictable mistakes in UI automation. An agent can change the
 specification, edit generated files, guess a locator from a snapshot, or use a
@@ -42,29 +41,27 @@ risk an explicit rule:
 
 - **Frozen specification:** The agent never changes the Gherkin to make a
   scenario pass.
-- **Generation gate:** `bddgen` must pass before each debug run, replay, or
-  direct Playwright run.
+- **Generation gate:** `bddgen` must pass before each new Playwright run. A
+  paused run that resumes needs no new generation.
 - **Runner-owned state:** Playwright creates the state of the existing steps
   (`ctx`, fixtures, and API data). The agent does not imitate it in a paused
   browser.
+- **One project per run:** Each test run selects one profile, such as
+  `hk-sit`. The healer uses the profile of the run that failed.
 - **Locator evidence:** Each new locator comes from Playwright tool output. The
   agent does not build a locator from the text of an accessibility snapshot.
 - **No false green results:** When the agent proves that required content is
   not on the page, it reports a scenario or data problem. It does not make the
   test pass in a false way.
 
-Each agent run follows these steps:
+The two workflows collect evidence in different ways:
 
-```mermaid
-flowchart LR
-  A[Gherkin] --> B[bddgen gate]
-  B --> C[Generated Playwright test]
-  C --> D[Runner creates state or pauses]
-  D --> E[Browser evidence through MCP]
-  E --> F[Edit source files only]
-  F --> G[Lint and focused validation]
-  G --> H[Report and human review]
-```
+- The **step implementor** pauses the test run at each missing step. It takes
+  locators from Playwright CLI on the paused page and writes the step and the
+  Page Object. Then it runs only the target Scenario, without the debugger.
+- The **test healer** reads the failure report, the error context, and the
+  trace first. It pauses a live run only when the recorded pages cannot answer.
+  Then it reruns only the fixed Scenarios, on the profile that failed.
 
 The `requirement-context-retrieval` skill helps the step implementor. It
 searches the Requirement Wiki in

@@ -1,77 +1,131 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="620" viewBox="0 0 1200 620" role="img" aria-labelledby="t d">
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720" role="img" aria-labelledby="t d">
   <title id="t">AI-Native UI Automation overview</title>
-  <desc id="d">A Gherkin scenario goes to one of two agent workflows: the step implementor for missing steps, or the test healer for a test that now fails. The agent validates the change with bddgen, lint, and a focused Playwright run, then reports for human review. Five guardrails apply to every run.</desc>
+  <desc id="d">The step implementor takes a Gherkin scenario with missing steps. It pauses the test run at each missing step, takes locators from Playwright CLI, writes steps and Page Objects, and runs the target scenario. The test healer takes a test that passed before and now fails. It reads the failure report and trace first, pauses a live run only when needed, repairs the code, and reruns the fixed scenarios. A Requirement Wiki gives business rules to the step implementor. Both workflows report for human review, or stop and report a spec or data error. Six rules apply to every run.</desc>
   <defs>
     <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#64748b"/></marker>
+    <marker id="ay" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ca8a04"/></marker>
     <style>
       text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: #0f172a; }
       .h1 { font-size: 30px; font-weight: 700; }
       .sub { font-size: 16px; fill: #475569; }
       .col { font-size: 12px; font-weight: 700; letter-spacing: 1.5px; fill: #64748b; }
-      .bt { font-size: 17px; font-weight: 700; }
-      .bx { font-size: 14px; fill: #475569; }
+      .bt { font-size: 16px; font-weight: 700; }
+      .note { font-size: 14px; fill: #64748b; }
+      .bx { font-size: 13.5px; fill: #475569; }
+      .num { font-size: 13px; font-weight: 700; fill: #2563eb; }
       .chip { font-size: 14px; font-weight: 600; fill: #7c2d12; }
       .big { font-size: 28px; font-weight: 700; fill: #15803d; }
       .ln { fill: none; stroke: #64748b; stroke-width: 2; marker-end: url(#a); }
+      .dl { fill: none; stroke: #ca8a04; stroke-width: 2; stroke-dasharray: 6 5; marker-end: url(#ay); }
     </style>
   </defs>
-  <rect width="1200" height="620" rx="24" fill="#f8fafc" stroke="#e2e8f0"/>
-  <text x="48" y="66" class="h1">AI-Native UI Automation</text>
-  <text x="48" y="96" class="sub">Playwright and playwright-bdd, with two agent workflows that run under guardrails</text>
+  <rect width="1280" height="720" rx="24" fill="#f8fafc" stroke="#e2e8f0"/>
+  <text x="40" y="62" class="h1">AI-Native UI Automation</text>
+  <text x="40" y="92" class="sub">Playwright BDD, with two agent workflows under fixed rules</text>
 
-  <text x="48" y="146" class="col">INPUT</text>
-  <text x="340" y="146" class="col">AGENT WORKFLOW</text>
-  <text x="760" y="146" class="col">CHECK AND REVIEW</text>
+  <!-- Wiki -->
+  <rect x="700" y="30" width="300" height="84" rx="14" fill="#fefce8" stroke="#ca8a04" stroke-width="2" stroke-dasharray="6 5"/>
+  <text x="718" y="56" class="bt">Requirement Wiki</text>
+  <text x="718" y="78" class="bx">Business rules for new steps, checked</text>
+  <text x="718" y="97" class="bx">against the cited Story</text>
+  <path class="dl" d="M850 114 L850 158"/>
 
-  <rect x="48" y="200" width="240" height="130" rx="14" fill="#fff" stroke="#93c5fd" stroke-width="2"/>
-  <text x="68" y="236" class="bt">Gherkin scenario</text>
-  <text x="68" y="262" class="bx">The business specification.</text>
-  <text x="68" y="284" class="bx">The agent cannot change it.</text>
-  <text x="68" y="312" class="bx">From ai-native-test-design</text>
+  <text x="40" y="146" class="col">INPUT</text>
+  <text x="300" y="146" class="col">AGENT WORKFLOW</text>
+  <text x="1040" y="146" class="col">RESULT</text>
 
-  <rect x="340" y="160" width="370" height="100" rx="14" fill="#eff6ff" stroke="#2563eb" stroke-width="2.5"/>
-  <text x="362" y="194" class="bt">Step implementor</text>
-  <text x="362" y="220" class="bx">For missing or TODO steps. Writes steps and</text>
-  <text x="362" y="242" class="bx">Page Objects from live browser evidence.</text>
+  <!-- Inputs -->
+  <rect x="40" y="160" width="220" height="120" rx="14" fill="#fff" stroke="#93c5fd" stroke-width="2"/>
+  <text x="58" y="190" class="bt">Scenario with</text>
+  <text x="58" y="210" class="bt">missing steps</text>
+  <text x="58" y="236" class="bx">Gherkin in src/features.</text>
+  <text x="58" y="256" class="bx">The agent never changes it.</text>
 
-  <rect x="340" y="280" width="370" height="100" rx="14" fill="#eff6ff" stroke="#2563eb" stroke-width="2.5"/>
-  <text x="362" y="314" class="bt">Test healer</text>
-  <text x="362" y="340" class="bx">For a test that passed before and now fails.</text>
-  <text x="362" y="362" class="bx">Repairs it, or reports a spec or data error.</text>
+  <rect x="40" y="300" width="220" height="120" rx="14" fill="#fff" stroke="#93c5fd" stroke-width="2"/>
+  <text x="58" y="330" class="bt">Failed test run</text>
+  <text x="58" y="356" class="bx">It passed before. Now it</text>
+  <text x="58" y="376" class="bx">fails. Its report and trace</text>
+  <text x="58" y="396" class="bx">are the first evidence.</text>
 
-  <rect x="760" y="160" width="392" height="100" rx="14" fill="#fff" stroke="#86efac" stroke-width="2"/>
-  <text x="782" y="194" class="bt">Validated run</text>
-  <text x="782" y="220" class="bx">bddgen, lint, and a focused Playwright run</text>
-  <text x="782" y="242" class="bx">on the real application</text>
+  <!-- Implementor lane -->
+  <rect x="300" y="160" width="700" height="120" rx="14" fill="#eff6ff" stroke="#2563eb" stroke-width="2.5"/>
+  <text x="318" y="186" class="bt">Step implementor</text>
+  <rect x="316" y="198" width="210" height="70" rx="10" fill="#fff" stroke="#bfdbfe"/>
+  <text x="330" y="222" class="num">1</text>
+  <text x="346" y="222" class="bx">Pause the test run</text>
+  <text x="346" y="242" class="bx">at each missing step</text>
+  <rect x="546" y="198" width="210" height="70" rx="10" fill="#fff" stroke="#bfdbfe"/>
+  <text x="560" y="222" class="num">2</text>
+  <text x="576" y="222" class="bx">Take locators from</text>
+  <text x="576" y="240" class="bx">Playwright CLI. Write</text>
+  <text x="576" y="258" class="bx">steps and Page Objects.</text>
+  <rect x="776" y="198" width="210" height="70" rx="10" fill="#fff" stroke="#bfdbfe"/>
+  <text x="790" y="222" class="num">3</text>
+  <text x="806" y="222" class="bx">Run the target</text>
+  <text x="806" y="242" class="bx">Scenario only</text>
+  <path class="ln" d="M526 233 L544 233"/>
+  <path class="ln" d="M756 233 L774 233"/>
 
-  <rect x="760" y="280" width="392" height="100" rx="14" fill="#fff7ed" stroke="#f97316" stroke-width="2"/>
-  <text x="782" y="314" class="bt">Human review</text>
-  <text x="782" y="340" class="bx">A report with the diff, the evidence,</text>
-  <text x="782" y="362" class="bx">and each open question</text>
+  <!-- Healer lane -->
+  <rect x="300" y="300" width="700" height="120" rx="14" fill="#eff6ff" stroke="#2563eb" stroke-width="2.5"/>
+  <text x="318" y="326" class="bt">Test healer</text>
+  <rect x="316" y="338" width="210" height="70" rx="10" fill="#fff" stroke="#bfdbfe"/>
+  <text x="330" y="362" class="num">1</text>
+  <text x="346" y="362" class="bx">Read the failure report</text>
+  <text x="346" y="382" class="bx">and the trace first</text>
+  <rect x="546" y="338" width="210" height="70" rx="10" fill="#fff" stroke="#bfdbfe"/>
+  <text x="560" y="362" class="num">2</text>
+  <text x="576" y="362" class="bx">Pause a live run only</text>
+  <text x="576" y="380" class="bx">when needed. Repair</text>
+  <text x="576" y="398" class="bx">the Page Object or step.</text>
+  <rect x="776" y="338" width="210" height="70" rx="10" fill="#fff" stroke="#bfdbfe"/>
+  <text x="790" y="362" class="num">3</text>
+  <text x="806" y="362" class="bx">Rerun the fixed</text>
+  <text x="806" y="382" class="bx">Scenarios only</text>
+  <path class="ln" d="M526 373 L544 373"/>
+  <path class="ln" d="M756 373 L774 373"/>
 
-  <path class="ln" d="M288 250 C314 250 314 210 338 210"/>
-  <path class="ln" d="M288 280 C314 280 314 330 338 330"/>
-  <path class="ln" d="M710 210 L758 210"/>
-  <path class="ln" d="M710 330 C735 330 735 210 758 210"/>
-  <path class="ln" d="M956 260 L956 278"/>
+  <path class="ln" d="M260 220 L298 220"/>
+  <path class="ln" d="M260 360 L298 360"/>
 
-  <text x="48" y="430" class="col">GUARDRAILS ON EVERY RUN</text>
-  <rect x="48" y="446" width="196" height="46" rx="23" fill="#ffedd5"/>
-  <text x="146" y="475" class="chip" text-anchor="middle">Frozen specification</text>
-  <rect x="262" y="446" width="196" height="46" rx="23" fill="#ffedd5"/>
-  <text x="360" y="475" class="chip" text-anchor="middle">bddgen before each run</text>
-  <rect x="476" y="446" width="230" height="46" rx="23" fill="#ffedd5"/>
-  <text x="591" y="475" class="chip" text-anchor="middle">Runner creates the state</text>
-  <rect x="724" y="446" width="196" height="46" rx="23" fill="#ffedd5"/>
-  <text x="822" y="475" class="chip" text-anchor="middle">Locators from evidence</text>
-  <rect x="938" y="446" width="214" height="46" rx="23" fill="#ffedd5"/>
-  <text x="1045" y="475" class="chip" text-anchor="middle">No false green results</text>
+  <!-- Results -->
+  <rect x="1040" y="160" width="200" height="120" rx="14" fill="#fff7ed" stroke="#f97316" stroke-width="2"/>
+  <text x="1058" y="190" class="bt">Report for review</text>
+  <text x="1058" y="216" class="bx">Test result and the</text>
+  <text x="1058" y="234" class="bx">rerun command, files</text>
+  <text x="1058" y="252" class="bx">changed, and open items</text>
 
-  <rect x="48" y="516" width="1104" height="76" rx="14" fill="#fff" stroke="#e2e8f0" stroke-width="2"/>
-  <text x="70" y="548" class="col">EVAL: CHECKS PASSED</text>
-  <text x="70" y="574" class="bx">without the skill → with the skill</text>
-  <text x="430" y="545" class="bx">Step implementor (9 tasks)</text>
-  <text x="430" y="578" class="big">58% → 96%</text>
-  <text x="790" y="545" class="bx">Test healer (4 tasks)</text>
-  <text x="790" y="578" class="big">64% → 94%</text>
+  <rect x="1040" y="300" width="200" height="120" rx="14" fill="#fff" stroke="#ef4444" stroke-width="2"/>
+  <text x="1058" y="330" class="bt">Or stop and report</text>
+  <text x="1058" y="356" class="bx">Either workflow stops</text>
+  <text x="1058" y="374" class="bx">when content is not on</text>
+  <text x="1058" y="392" class="bx">the page. Owner decides.</text>
+
+  <path class="ln" d="M1000 220 L1038 220"/>
+  <path class="ln" d="M1000 340 C1020 340 1020 250 1038 250"/>
+  <path class="ln" d="M1000 380 L1038 380"/>
+
+  <!-- Guardrails -->
+  <text x="40" y="466" class="col">RULES ON EVERY RUN</text>
+  <rect x="40" y="480" width="388" height="42" rx="21" fill="#ffedd5"/>
+  <text x="234" y="506" class="chip" text-anchor="middle">The Gherkin is frozen</text>
+  <rect x="446" y="480" width="388" height="42" rx="21" fill="#ffedd5"/>
+  <text x="640" y="506" class="chip" text-anchor="middle">No edits to generated tests</text>
+  <rect x="852" y="480" width="388" height="42" rx="21" fill="#ffedd5"/>
+  <text x="1046" y="506" class="chip" text-anchor="middle">bddgen passes before each new run</text>
+  <rect x="40" y="534" width="388" height="42" rx="21" fill="#ffedd5"/>
+  <text x="234" y="560" class="chip" text-anchor="middle">One project per run, such as hk-sit</text>
+  <rect x="446" y="534" width="388" height="42" rx="21" fill="#ffedd5"/>
+  <text x="640" y="560" class="chip" text-anchor="middle">Locators come from Playwright tool output</text>
+  <rect x="852" y="534" width="388" height="42" rx="21" fill="#ffedd5"/>
+  <text x="1046" y="560" class="chip" text-anchor="middle">Evidence comes from the test's own run</text>
+
+  <!-- Eval -->
+  <rect x="40" y="604" width="1200" height="84" rx="14" fill="#fff" stroke="#e2e8f0" stroke-width="2"/>
+  <text x="62" y="638" class="col">EVAL: CHECKS PASSED</text>
+  <text x="62" y="664" class="bx">without the skill → with the skill</text>
+  <text x="440" y="634" class="bx">Step implementor (9 tasks)</text>
+  <text x="440" y="668" class="big">58% → 96%</text>
+  <text x="820" y="634" class="bx">Test healer (4 tasks)</text>
+  <text x="820" y="668" class="big">64% → 94%</text>
 </svg>
