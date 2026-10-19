@@ -20,59 +20,13 @@ without them.
 
 ## Contents
 
-1. [Agent workflows and guardrails](#agent-workflows-and-guardrails)
-2. [Evaluation](#evaluation)
-3. [Quick start](#quick-start)
-4. [Commands](#commands)
-5. Framework guide: [project structure](#project-structure),
+1. [Evaluation](#evaluation)
+2. [Quick start](#quick-start)
+3. [Commands](#commands)
+4. Framework guide: [project structure](#project-structure),
    [Page Objects](#add-a-page-object), [profiles](#profiles),
    [tags](#playwright-bdd-tags), [reports](#test-reports), and
    [development rules](#development-rules)
-
-## Agent workflows and guardrails
-
-The Gherkin is the business specification, and the agent cannot change it.
-Generated tests are build output, and the agent does not edit them.
-
-Agents make predictable mistakes in UI automation. An agent can change the
-specification, edit generated files, guess a locator from a snapshot, or use a
-browser state that the test runner did not create. The framework makes each
-risk an explicit rule:
-
-- **Frozen specification:** The agent never changes the Gherkin to make a
-  scenario pass.
-- **Generation gate:** `bddgen` must pass before each new Playwright run. A
-  paused run that resumes needs no new generation.
-- **Runner-owned state:** Playwright creates the state of the existing steps
-  (`ctx`, fixtures, and API data). The agent does not imitate it in a paused
-  browser.
-- **One project per run:** Each test run selects one profile, such as
-  `hk-sit`. The healer uses the profile of the run that failed.
-- **Locator evidence:** Each new locator comes from Playwright tool output. The
-  agent does not build a locator from the text of an accessibility snapshot.
-- **No false green results:** When the agent proves that required content is
-  not on the page, it reports a scenario or data problem. It does not make the
-  test pass in a false way.
-
-The two workflows collect evidence in different ways:
-
-- The **step implementor** pauses the test run at each missing step. It takes
-  locators from Playwright CLI on the paused page and writes the step and the
-  Page Object. Then it runs only the target Scenario, without the debugger.
-- The **test healer** reads the failure report, the error context, and the
-  trace first. It pauses a live run only when the recorded pages cannot answer.
-  Then it reruns only the fixed Scenarios, on the profile that failed.
-
-The `requirement-context-retrieval` skill helps the step implementor. It
-searches the Requirement Wiki in
-[ai-native-test-design](https://github.com/DerrickDeng/ai-native-test-design).
-It checks the version of each cited Story or note before the agent uses a
-business rule. If the local OpenViking service is not running, the skill starts
-it. If the start fails, the skill searches the committed Markdown.
-
-The skills in this repository are the same skills that the local demos use.
-This repository has no Gemini mirror and no Gemini evaluation, so we make no
-claim for Gemini.
 
 ## Evaluation
 
@@ -86,9 +40,9 @@ passed. The samples are small, so it is not a task success rate.
 | `playwright-bdd-step-implementor` | 91 / 157 (58%)    | **150 / 157 (96%)** | 9 tasks |
 | `playwright-bdd-test-healer`      | 44 / 69 (64%)     | **65 / 69 (94%)**   | 4 tasks |
 
-The skill scores higher on every task. The
-[results](docs/evaluation/results.md) give each task, the limits, and how the
-skills changed after the first round.
+The skill scores higher on every task. There is no Gemini evaluation, so we
+make no claim for Gemini. The [results](docs/evaluation/results.md) give each
+task, the limits, and how the skills changed after the first round.
 
 These deterministic checks also passed on 2026-10-14:
 
