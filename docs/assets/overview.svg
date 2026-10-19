@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720" role="img" aria-labelledby="t d">
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="576" viewBox="0 0 1280 576" role="img" aria-labelledby="t d">
   <title id="t">AI-Native UI Automation overview</title>
-  <desc id="d">The step implementor takes a Gherkin scenario with missing steps. It pauses the test run at each missing step, takes locators from Playwright CLI, writes steps and Page Objects, and runs the target scenario. The test healer takes a test that passed before and now fails. It reads the failure report and trace first, pauses a live run only when needed, repairs the code, and reruns the fixed scenarios. A Requirement Wiki gives business rules to the step implementor. Both workflows report for human review, or stop and report a spec or data error. Six rules apply to every run.</desc>
+  <desc id="d">The step implementor takes a Gherkin scenario with missing steps. It pauses the test run at each missing step, takes locators from Playwright CLI, writes steps and Page Objects, and runs the target scenario. The test healer takes a test that passed before and now fails. It reads the failure report and trace first, pauses a live run only when needed, repairs the code, and reruns the fixed scenarios. A Requirement Wiki gives business rules to the step implementor. Both workflows report for human review, or stop and report a spec or data error.</desc>
   <defs>
     <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#64748b"/></marker>
     <marker id="ay" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ca8a04"/></marker>
@@ -19,7 +19,7 @@
       .dl { fill: none; stroke: #ca8a04; stroke-width: 2; stroke-dasharray: 6 5; marker-end: url(#ay); }
     </style>
   </defs>
-  <rect width="1280" height="720" rx="24" fill="#f8fafc" stroke="#e2e8f0"/>
+  <rect width="1280" height="576" rx="24" fill="#f8fafc" stroke="#e2e8f0"/>
   <text x="40" y="62" class="h1">AI-Native UI Automation</text>
   <text x="40" y="92" class="sub">Playwright BDD, with two agent workflows under fixed rules</text>
 
@@ -105,27 +105,12 @@
   <path class="ln" d="M1000 340 C1020 340 1020 250 1038 250"/>
   <path class="ln" d="M1000 380 L1038 380"/>
 
-  <!-- Guardrails -->
-  <text x="40" y="466" class="col">RULES ON EVERY RUN</text>
-  <rect x="40" y="480" width="388" height="42" rx="21" fill="#ffedd5"/>
-  <text x="234" y="506" class="chip" text-anchor="middle">The Gherkin is frozen</text>
-  <rect x="446" y="480" width="388" height="42" rx="21" fill="#ffedd5"/>
-  <text x="640" y="506" class="chip" text-anchor="middle">No edits to generated tests</text>
-  <rect x="852" y="480" width="388" height="42" rx="21" fill="#ffedd5"/>
-  <text x="1046" y="506" class="chip" text-anchor="middle">bddgen passes before each new run</text>
-  <rect x="40" y="534" width="388" height="42" rx="21" fill="#ffedd5"/>
-  <text x="234" y="560" class="chip" text-anchor="middle">One project per run, such as hk-sit</text>
-  <rect x="446" y="534" width="388" height="42" rx="21" fill="#ffedd5"/>
-  <text x="640" y="560" class="chip" text-anchor="middle">Locators come from Playwright tool output</text>
-  <rect x="852" y="534" width="388" height="42" rx="21" fill="#ffedd5"/>
-  <text x="1046" y="560" class="chip" text-anchor="middle">Evidence comes from the test's own run</text>
-
   <!-- Eval -->
-  <rect x="40" y="604" width="1200" height="84" rx="14" fill="#fff" stroke="#e2e8f0" stroke-width="2"/>
-  <text x="62" y="638" class="col">EVAL: CHECKS PASSED</text>
-  <text x="62" y="664" class="bx">without the skill → with the skill</text>
-  <text x="440" y="634" class="bx">Step implementor (9 tasks)</text>
-  <text x="440" y="668" class="big">58% → 96%</text>
-  <text x="820" y="634" class="bx">Test healer (4 tasks)</text>
-  <text x="820" y="668" class="big">64% → 94%</text>
+  <rect x="40" y="460" width="1200" height="84" rx="14" fill="#fff" stroke="#e2e8f0" stroke-width="2"/>
+  <text x="62" y="494" class="col">EVAL: CHECKS PASSED</text>
+  <text x="62" y="520" class="bx">without the skill → with the skill</text>
+  <text x="440" y="490" class="bx">Step implementor (9 tasks)</text>
+  <text x="440" y="524" class="big">58% → 96%</text>
+  <text x="820" y="490" class="bx">Test healer (4 tasks)</text>
+  <text x="820" y="524" class="big">64% → 94%</text>
 </svg>
